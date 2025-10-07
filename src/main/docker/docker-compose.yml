@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  ibmmq:
+    image: icr.io/ibm-messaging/mq:latest
+    container_name: ibmmq
+    environment:
+      - LICENSE=accept
+      - MQ_QMGR_NAME=QM1
+      - MQ_APP_PASSWORD=passw0rd
+      - MQ_ADMIN_PASSWORD=passw0rd
+      - MQ_DEV=true
+    ports:
+      - "1414:1414"
+      - "9443:9443"
+    volumes:
+      - mq-data:/mnt/mqm
+    networks:
+      - mq-network
+    healthcheck:
+      test: ["CMD", "dspmq"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mq-data:
+
+networks:
+  mq-network:
+    driver: bridge
